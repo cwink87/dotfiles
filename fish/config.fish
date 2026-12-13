@@ -1,0 +1,14 @@
+if status is-interactive
+    # vi key bindings: insert mode by default, Esc for normal mode.
+    # Also sets the cursor shape per mode via fish_vi_cursor.
+    # Prefer starting in normal mode? Use: fish_vi_key_bindings default
+    fish_vi_key_bindings
+
+    # Theme: ~/.config/fish/themes/tokyonight-storm.theme
+    # --color-theme=dark pins the [dark] section; Tokyo Night Storm has no
+    # light variant, and without the flag fish only applies a theme section
+    # once it has worked out the terminal's background colour.
+    fish_config theme choose tokyonight-storm --color-theme=dark
+
+    $HOME/.local/bin/mise activate fish | source
+end

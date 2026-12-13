@@ -1,0 +1,48 @@
+# name: 'Tokyo Night Storm'
+# url: 'https://github.com/folke/tokyonight.nvim'
+#
+# Fish theme file (fish >= 4.9 format). Selected in config.fish with:
+#   fish_config theme choose tokyonight-storm --color-theme=dark
+#
+# Tokyo Night Storm is a dark-only variant, hence the single [dark] section.
+# If you ever want automatic light/dark switching, add a [light] section and
+# drop the --color-theme=dark flag from config.fish.
+#
+# Palette: bg #24283b  fg #c0caf5  comment #565f89  blue #7aa2f7
+#          cyan #7dcfff  green #9ece6a  magenta #bb9af7  red #f7768e
+#          yellow #e0af68  orange #ff9e64  teal #73daca  purple #9d7cd8
+
+[dark]
+# preferred_background: 24283b
+fish_color_normal c0caf5
+fish_color_command 7aa2f7
+fish_color_param a9b1d6
+fish_color_keyword bb9af7
+fish_color_quote 9ece6a
+fish_color_redirection 7dcfff
+fish_color_end ff9e64
+fish_color_comment 565f89
+fish_color_error f7768e
+fish_color_gray 737aa2
+fish_color_selection --background=3b4261
+fish_color_search_match --background=3b4261
+fish_color_option 73daca
+fish_color_operator 89ddff
+fish_color_escape e0af68
+fish_color_autosuggestion 565f89
+fish_color_cancel f7768e
+fish_color_cwd 7dcfff
+fish_color_user 73daca
+fish_color_host 7aa2f7
+fish_color_host_remote ff9e64
+fish_color_status f7768e
+fish_pager_color_background --background=24283b
+fish_pager_color_progress 565f89
+fish_pager_color_prefix bb9af7
+fish_pager_color_completion c0caf5
+fish_pager_color_description 565f89
+fish_pager_color_secondary_background --background=1f2335
+fish_pager_color_selected_background --background=3b4261
+fish_pager_color_selected_prefix bb9af7 --bold
+fish_pager_color_selected_completion c0caf5
+fish_pager_color_selected_description 565f89

@@ -1,0 +1,91 @@
+// ~/.config/zellij/config.kdl
+// Zellij 0.46.1 — starter config tuned for fish + vim habits.
+// Everything not mentioned here stays at the built-in default.
+// Full reference: `zellij setup --dump-config` (~1100 commented lines)
+
+// ---------------------------------------------------------------------------
+// Keybindings
+// ---------------------------------------------------------------------------
+// The "default" preset already gives you:
+//   Ctrl p  pane      Ctrl t  tab       Ctrl n  resize
+//   Ctrl h  move      Ctrl s  scroll/search   Ctrl o  session
+//   Ctrl b  tmux-compat submode (prefix-style, if you want the old muscle memory)
+// and hjkl works inside every one of those modes.
+//
+// The binds below are applied *on top of* the preset, so nothing is replaced.
+// They exist to let you switch panes and toggle fullscreen without leaving
+// "normal" mode first.
+
+keybinds preset="default" primary="Ctrl" secondary="Alt" {
+    normal {
+        bind "Alt h" { MoveFocus "Left"; }
+        bind "Alt j" { MoveFocus "Down"; }
+        bind "Alt k" { MoveFocus "Up"; }
+        bind "Alt l" { MoveFocus "Right"; }
+        bind "Alt f" { ToggleFocusFullscreen; }
+        bind "Alt z" { TogglePaneFrames; }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Shell
+// ---------------------------------------------------------------------------
+// Left unset on purpose: zellij inherits $SHELL, which is already fish.
+// Uncomment to hard-pin a login shell for every new pane.
+// default_shell "fish"
+
+// ---------------------------------------------------------------------------
+// UI
+// ---------------------------------------------------------------------------
+// Tokyo Night Storm, to match the fish theme. Setting `theme` pins the session
+// to one theme and turns off the automatic dark/light switching below.
+// (Built-ins also include: tokyo-night, tokyo-night-dark, tokyo-night-light,
+// catppuccin-mocha, dracula, gruvbox-dark, nord, one-dark, nightfox, ...)
+theme "tokyo-night-storm"
+
+// Unpinned alternative — follow the terminal's reported palette:
+// theme_dark "tokyo-night-storm"
+// theme_light "tokyo-night-light"
+
+// Frames around panes — set false for a barer, more tmux-like look.
+pane_frames true
+
+// Hint text in the status bar as you learn the modes. Turn off once the
+// muscle memory lands (or just hide the bars entirely with Ctrl p z).
+mode_hints_when_bars_hidden true
+
+// Show a notification on new releases; noise for a tool you track via mise.
+show_release_notes false
+
+// Startup tips on first run. Genuinely useful for a week, then delete this.
+show_startup_tips true
+
+// Start sessions in normal mode rather than locked (default: "normal").
+default_mode "normal"
+
+// ---------------------------------------------------------------------------
+// Mouse & copy
+// ---------------------------------------------------------------------------
+mouse_mode true
+
+// Copy the selection as soon as you release the mouse button.
+copy_on_select true
+
+// No copy_command on this box (no wl-copy/xclip), so zellij falls back to
+// OSC 52 — which works in almost every modern terminal. If you later install
+// wl-clipboard, prefer the native path:
+// copy_command "wl-copy"
+// copy_clipboard "primary"   // X11/Wayland primary selection instead
+
+// ---------------------------------------------------------------------------
+// Sessions
+// ---------------------------------------------------------------------------
+// Serialize pane contents so sessions survive a reboot, not just a detach.
+session_serialization true
+
+// On exit, keep the session alive in the background so you can reattach.
+on_force_close "detach"
+
+// Quit the whole session when the last pane closes (default) vs. keep the
+// session around with a fresh pane:
+// on_quit "quit"

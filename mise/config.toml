@@ -1,0 +1,7 @@
+[tools]
+"aqua:cli/cli" = "2.107.0"
+"aqua:fish-shell/fish-shell" = "4.9.3"
+neovim = "0.13.0"
+node = "26"
+"npm:@earendil-works/pi-coding-agent" = { version = "1.10.0", node = "26" }
+zellij = "0.46.1"

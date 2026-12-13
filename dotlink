@@ -1,0 +1,318 @@
+#!/usr/bin/env bash
+#
+# dotlink - a small, boring, manifest-driven dotfiles symlink manager.
+#
+# Design goals, in order:
+#   1. No dependencies beyond bash + coreutils.
+#   2. One manifest, plain text, one line per entry.
+#   3. Never destroy user data without being asked.
+#   4. `check` tells you the truth about the filesystem, exit code included.
+#
+# Manifest format (repo-root `manifest`):
+#
+#   # comment
+#   <source>   <target>
+#
+#   source : path relative to the repo root.  "dir/*" recurses into the
+#            files under dir/ and mirrors them under target/.
+#   target : absolute path, or ~/...  ($HOME is expanded)
+#
+# State is kept in $XDG_STATE_HOME/dotfiles/links.tsv (default
+# ~/.local/state/dotfiles/links.tsv) so orphaned links can be found exactly.
+# It is machine-local and must not be committed.
+
+set -uo pipefail
+
+REPO="${DOTLINK_REPO:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)}"
+MANIFEST="${DOTLINK_MANIFEST:-$REPO/manifest}"
+STATE="${DOTLINK_STATE:-${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/links.tsv}"
+
+die()  { printf 'dotlink: %s\n' "$*" >&2; exit 1; }
+warn() { printf 'dotlink: %s\n' "$*" >&2; }
+
+# ---------------------------------------------------------------- utilities
+
+expand_target() {
+    local p=$1
+    case $p in
+        '~')      p=$HOME ;;
+        '~/'*)    p=$HOME/${p#\~/} ;;
+        '$HOME')  p=$HOME ;;
+        '$HOME/'*) p=$HOME/${p#\$HOME/} ;;
+        /*)       ;;
+        *)        warn "target must be absolute or start with ~/: $p"; return 1 ;;
+    esac
+    printf '%s' "$p"
+}
+
+# Emit "src<TAB>dst" for every line of the manifest.
+manifest_entries() {
+    local line src dst n=0
+    [[ -f $MANIFEST ]] || die "no manifest at $MANIFEST"
+    while IFS= read -r line || [[ -n $line ]]; do
+        n=$((n + 1))
+        line=${line%%#*}
+        [[ $line =~ ^[[:space:]]*$ ]] && continue
+        if [[ $line =~ ^[[:space:]]*([^[:space:]]+)[[:space:]]+([^[:space:]]+)[[:space:]]*$ ]]; then
+            src=${BASH_REMATCH[1]}
+            dst=${BASH_REMATCH[2]}
+        else
+            warn "manifest:$n: cannot parse: $line"
+            continue
+        fi
+        printf '%s\t%s\n' "$src" "$dst"
+    done < "$MANIFEST"
+}
+
+# Expand manifest entries into concrete (absolute source, absolute target) pairs.
+resolve_pairs() {
+    local src dst base base_abs f rel
+    while IFS=$'\t' read -r src dst; do
+        dst=$(expand_target "$dst") || continue
+        if [[ $src == *'/*' ]]; then
+            base=${src%/\*}
+            base_abs="$REPO/$base"
+            if [[ ! -d $base_abs ]]; then
+                warn "$base: not a directory in the repo"
+                continue
+            fi
+            while IFS= read -r -d '' f; do
+                rel=${f#"$base_abs"/}
+                printf '%s\t%s\n' "$f" "$dst/$rel"
+            done < <(find "$base_abs" -mindepth 1 \( -type f -o -type l \) -print0 | sort -z)
+        else
+            printf '%s\t%s\n' "$REPO/$src" "$dst"
+        fi
+    done < <(manifest_entries)
+}
+
+# One of: ok | missing | wrong | blocked | dangling
+link_state() {
+    local src=$1 dst=$2 want cur
+    if [[ ! -e $src ]]; then
+        printf 'dangling'; return
+    fi
+    if [[ -L $dst ]]; then
+        want=$(readlink -f -- "$src" 2>/dev/null) || want=$src
+        cur=$(readlink -f -- "$dst" 2>/dev/null) || cur=''
+        if [[ -n $cur && $cur == "$want" ]]; then
+            printf 'ok'
+        else
+            printf 'wrong'
+        fi
+        return
+    fi
+    if [[ -e $dst ]]; then
+        printf 'blocked'; return
+    fi
+    printf 'missing'
+}
+
+# ------------------------------------------------------------------ commands
+
+cmd_check() {
+    local verbose=0
+    [[ ${1:-} == -v || ${1:-} == --verbose ]] && verbose=1
+
+    local src dst st total=0 ok=0 bad=0
+    local -A seen=()
+
+    while IFS=$'\t' read -r src dst; do
+        total=$((total + 1))
+        st=$(link_state "$src" "$dst")
+        seen["$dst"]=1
+        if [[ $st == ok ]]; then
+            ok=$((ok + 1))
+            ((verbose)) && printf '  ok       %s -> %s\n' "$dst" "${src#"$REPO"/}"
+        else
+            bad=$((bad + 1))
+            case $st in
+                wrong)    printf '  %-8s %s (points at %s)\n' "$st" "$dst" "$(readlink -- "$dst")" ;;
+                dangling) printf '  %-8s %s (source missing: %s)\n' "$st" "$dst" "${src#"$REPO"/}" ;;
+                blocked)  printf '  %-8s %s (exists, not a symlink)\n' "$st" "$dst" ;;
+                *)        printf '  %-8s %s\n' "$st" "$dst" ;;
+            esac
+        fi
+    done < <(resolve_pairs)
+
+    # Orphans: recorded as deployed, no longer in the manifest.
+    local orphans=0
+    if [[ -f $STATE ]]; then
+        while IFS=$'\t' read -r src dst; do
+            [[ -z ${dst:-} ]] && continue
+            [[ -n ${seen[$dst]:-} ]] && continue
+            orphans=$((orphans + 1))
+            printf '  %-8s %s\n' "orphan" "$dst"
+        done < "$STATE"
+    fi
+
+    printf '%d entries: %d ok, %d problem(s), %d orphan(s)\n' \
+        "$total" "$ok" "$bad" "$orphans"
+    ((bad + orphans == 0))
+}
+
+cmd_apply() {
+    local force=0 backup=0 prune=0
+    while (($#)); do
+        case $1 in
+            -f|--force)  force=1 ;;
+            -b|--backup) backup=1 ;;
+            -p|--prune)  prune=1 ;;
+            *) die "apply: unknown option $1" ;;
+        esac
+        shift
+    done
+
+    local src dst st ts changed=0 failed=0
+    ts=$(date +%Y%m%d%H%M%S)
+
+    local tmp; tmp=$(mktemp) || die "cannot create temp file"
+
+    while IFS=$'\t' read -r src dst; do
+        st=$(link_state "$src" "$dst")
+        case $st in
+            ok)
+                printf '%s\t%s\n' "$src" "$dst" >> "$tmp"
+                ;;
+            missing)
+                mkdir -p -- "$(dirname -- "$dst")" || { failed=$((failed + 1)); continue; }
+                if ln -s -- "$src" "$dst"; then
+                    printf '  link     %s\n' "$dst"; changed=$((changed + 1))
+                    printf '%s\t%s\n' "$src" "$dst" >> "$tmp"
+                else
+                    failed=$((failed + 1))
+                fi
+                ;;
+            wrong)
+                if ((force)); then
+                    rm -f -- "$dst" && ln -s -- "$src" "$dst" \
+                        && { printf '  relink   %s\n' "$dst"; changed=$((changed + 1)); \
+                             printf '%s\t%s\n' "$src" "$dst" >> "$tmp"; } \
+                        || failed=$((failed + 1))
+                else
+                    printf '  SKIP     %s points at %s, want %s (--force)\n' \
+                        "$dst" "$(readlink -- "$dst")" "${src#"$REPO"/}"
+                    failed=$((failed + 1))
+                fi
+                ;;
+            blocked)
+                if ((backup)); then
+                    mv -- "$dst" "$dst.bak.$ts" \
+                        && ln -s -- "$src" "$dst" \
+                        && { printf '  backup   %s -> %s.bak.%s\n' "$dst" "$dst" "$ts"; \
+                             changed=$((changed + 1)); \
+                             printf '%s\t%s\n' "$src" "$dst" >> "$tmp"; } \
+                        || failed=$((failed + 1))
+                elif ((force)); then
+                    rm -rf -- "$dst" && ln -s -- "$src" "$dst" \
+                        && { printf '  clobber  %s\n' "$dst"; changed=$((changed + 1)); \
+                             printf '%s\t%s\n' "$src" "$dst" >> "$tmp"; } \
+                        || failed=$((failed + 1))
+                else
+                    printf '  SKIP     %s exists and is not a symlink (--backup / --force)\n' "$dst"
+                    failed=$((failed + 1))
+                fi
+                ;;
+            dangling)
+                printf '  SKIP     %s: source missing (%s)\n' "$dst" "${src#"$REPO"/}"
+                failed=$((failed + 1))
+                ;;
+        esac
+    done < <(resolve_pairs)
+
+    # Orphans
+    if [[ -f $STATE ]]; then
+        local osrc odst
+        local -A want=()
+        # "wanted" = everything the manifest asks for, even entries that just
+        # failed to apply; otherwise a skipped link would be misreported as an
+        # orphan on the next run.
+        while IFS=$'\t' read -r src dst; do want["$dst"]=1; done < <(resolve_pairs)
+        while IFS=$'\t' read -r osrc odst; do
+            [[ -z ${odst:-} || -n ${want[$odst]:-} ]] && continue
+            if ((prune)); then
+                if [[ -L $odst ]]; then
+                    rm -f -- "$odst" && printf '  prune    %s\n' "$odst"
+                fi
+            else
+                printf '  orphan   %s (--prune to remove)\n' "$odst"
+            fi
+        done < "$STATE"
+    fi
+
+    mkdir -p -- "$(dirname -- "$STATE")"
+    cp -- "$tmp" "$STATE"
+    rm -f -- "$tmp"
+
+    printf '%d change(s), %d problem(s)\n' "$changed" "$failed"
+    ((failed == 0))
+}
+
+cmd_unlink() {
+    [[ -f $STATE ]] || { printf 'nothing deployed (no state file)\n'; return 0; }
+    local src dst n=0
+    while IFS=$'\t' read -r src dst; do
+        [[ -z ${dst:-} ]] && continue
+        if [[ -L $dst ]] && [[ $(readlink -f -- "$dst" 2>/dev/null) == "$(readlink -f -- "$src" 2>/dev/null)" ]]; then
+            rm -f -- "$dst" && { printf '  unlink   %s\n' "$dst"; n=$((n + 1)); }
+        fi
+    done < "$STATE"
+    rm -f -- "$STATE"
+    printf '%d link(s) removed\n' "$n"
+}
+
+cmd_adopt() {
+    (($# == 1)) || die "usage: dotlink adopt <existing-path>"
+    local target src name
+    target=$(expand_target "$1")
+    [[ -e $target ]] || die "no such file: $target"
+    [[ -L $target ]] && die "already a symlink: $target"
+
+    name=$(basename -- "$target")
+    src="$REPO/$name"
+    [[ -e $src ]] && die "already exists in repo: $src"
+
+    mv -- "$target" "$src" || die "could not move $target"
+    printf '%s\t%s\n' "$name" "$target" >> "$MANIFEST"
+    ln -s -- "$src" "$target" || die "could not link $target"
+    mkdir -p -- "$(dirname -- "$STATE")"
+    printf '%s\t%s\n' "$src" "$target" >> "$STATE"
+
+    printf 'adopted %s\n  repo:   %s\n  target: %s\n' "$target" "$name" "$target"
+    printf 'rename %s in the repo and edit the manifest if you want a different layout\n' "$name"
+}
+
+cmd_list() {
+    local src dst
+    while IFS=$'\t' read -r src dst; do
+        printf '%s\t->\t%s\n' "${src#"$REPO"/}" "${dst#"$HOME"/}"
+    done < <(resolve_pairs)
+}
+
+usage() {
+    cat <<EOF
+dotlink - manifest-driven dotfiles symlinks
+
+usage: dotlink <command> [options]
+
+  check [-v]            report state of every link; exit 1 if anything is wrong
+  apply [-f|-b|-p]      create/fix links   -f force  -b backup  -p prune orphans
+  unlink                remove every link recorded in state
+  adopt <path>          move an existing file into the repo and link it back
+  list                  print resolved source -> target pairs
+
+repo:     $REPO
+manifest: $MANIFEST
+state:    $STATE
+EOF
+}
+
+case ${1:-} in
+    check)  shift; cmd_check "$@" ;;
+    apply)  shift; cmd_apply "$@" ;;
+    unlink) shift; cmd_unlink "$@" ;;
+    adopt)  shift; cmd_adopt "$@" ;;
+    list)   shift; cmd_list "$@" ;;
+    ''|-h|--help|help) usage ;;
+    *) die "unknown command: $1 (try --help)" ;;
+esac
