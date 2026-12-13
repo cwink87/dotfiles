@@ -32,7 +32,7 @@ keybinds preset="default" primary="Ctrl" secondary="Alt" {
 // ---------------------------------------------------------------------------
 // Left unset on purpose: zellij inherits $SHELL, which is already fish.
 // Uncomment to hard-pin a login shell for every new pane.
-// default_shell "fish"
+default_shell "fish"
 
 // ---------------------------------------------------------------------------
 // UI
@@ -57,8 +57,11 @@ mode_hints_when_bars_hidden true
 // Show a notification on new releases; noise for a tool you track via mise.
 show_release_notes false
 
-// Startup tips on first run. Genuinely useful for a week, then delete this.
-show_startup_tips true
+// Startup tips popup on new sessions. Off: also silences the one-time
+// "Zellij can also run as its own app" reminder printed on exit, since that
+// reminder needs show_startup_tips or show_release_notes to be true.
+// (Requires a restart of the session.)
+show_startup_tips false
 
 // Start sessions in normal mode rather than locked (default: "normal").
 default_mode "normal"
