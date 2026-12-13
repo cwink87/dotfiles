@@ -1,0 +1,34 @@
+{
+  "$schema": "https://pi.dev/schemas/models.schema.json",
+  "providers": {
+    "openrouter": {
+      "modelOverrides": {
+        "deepseek/deepseek-v4.1-flash-1017": {
+          "name": "clw-ds41",
+          "compat": {
+            "openRouterRouting": {
+              "only": [
+                "deepinfra",
+                "digitalocean",
+                "sail-research"
+              ],
+              "allow_fallbacks": true,
+              "data_collection": "deny",
+              "zdr": true,
+              "quantizations": [
+                "fp6",
+                "int8",
+                "fp8",
+                "mxfp8",
+                "fp16",
+                "bf16",
+                "fp32"
+              ],
+              "sort": "price"
+            }
+          }
+        }
+      }
+    }
+  }
+}

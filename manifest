@@ -15,4 +15,5 @@ fish/*            ~/.config/fish
 git/*             ~
 helix/*           ~/.config/helix
 mise/*            ~/.config/mise
+pi/*              ~/.pi/agent
 zellij/*          ~/.config/zellij
