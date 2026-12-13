@@ -12,5 +12,6 @@
 
 alacritty/*       ~/.config/alacritty
 fish/*            ~/.config/fish
+helix/*           ~/.config/helix
 mise/*            ~/.config/mise
 zellij/*          ~/.config/zellij

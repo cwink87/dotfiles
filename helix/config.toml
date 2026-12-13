@@ -1,0 +1,9 @@
+# Helix editor config
+# Docs: https://docs.helix-editor.com/configuration.html
+
+# Matches fish/themes/tokyonight-storm.theme (folke/tokyonight.nvim palette).
+theme = "tokyonight_storm"
+
+[editor]
+# Use fish for `|`, `!`, `:sh`, and %sh{} expansions instead of sh.
+shell = ["fish", "-c"]

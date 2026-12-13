@@ -4,6 +4,7 @@ Manifest-driven symlinks, managed by [`dotlink`](./dotlink).
 
 ```
 fish/            →  ~/.config/fish/*
+helix/           →  ~/.config/helix/*
 mise/            →  ~/.config/mise/*
 zellij/          →  ~/.config/zellij/*
 bashrc           →  ~/.bashrc
