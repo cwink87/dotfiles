@@ -1,3 +1,8 @@
+# Default editor. Set outside the interactive guard so non-interactive
+# shells (git hooks, cron, scripts) inherit it too.
+set -gx EDITOR hx
+set -gx VISUAL hx
+
 if status is-interactive
     # vi key bindings: insert mode by default, Esc for normal mode.
     # Also sets the cursor shape per mode via fish_vi_cursor.
