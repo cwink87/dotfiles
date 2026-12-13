@@ -1,0 +1,42 @@
+# Alacritty configuration
+# Schema docs: man 5 alacritty
+
+# Color theme
+[general]
+import = ["~/.config/alacritty/themes/tokyo_night_storm.toml"]
+
+[window]
+# Start maximized
+startup_mode = "Maximized"
+# Window size in cells, used when restoring from a non-maximized state
+dimensions = { columns = 120, lines = 32 }
+padding = { x = 8, y = 8 }
+
+[font]
+size = 14.0
+
+[font.normal]
+family = "0xProto Nerd Font Mono"
+style = "Regular"
+
+[font.bold]
+family = "0xProto Nerd Font Mono"
+style = "Bold"
+
+[font.italic]
+family = "0xProto Nerd Font Mono"
+style = "Italic"
+
+# No true Bold Italic face is installed for this family; use Bold so it stays
+# legible instead of falling back to Regular.
+[font.bold_italic]
+family = "0xProto Nerd Font Mono"
+style = "Bold"
+
+[colors.cursor]
+text = "#24283b"
+cursor = "#c0caf5"
+
+[colors.selection]
+background = "#364a82"
+text = "CellForeground"

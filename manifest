@@ -10,6 +10,7 @@
 # programs write runtime state there (fish's fish_variables, etc.) and that
 # must not end up inside the repo.
 
+alacritty/*       ~/.config/alacritty
 fish/*            ~/.config/fish
 mise/*            ~/.config/mise
 zellij/*          ~/.config/zellij
