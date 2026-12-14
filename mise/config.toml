@@ -1,7 +1,10 @@
 [tools]
 "aqua:cli/cli" = "2.107.0"
 "aqua:fish-shell/fish-shell" = "4.9.3"
+fd = "10.5.2"
 helix = "25.07.1"
+jq = "1.8.2"
 node = "26"
-"npm:@earendil-works/pi-coding-agent" = { version = "1.10.0", node = "26" }
+ripgrep = "16.0.0"
+yq = "4.54.3"
 zellij = "0.46.1"
