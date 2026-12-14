@@ -1,0 +1,58 @@
+palette = "tokyo-night-storm"
+
+format = """
+[╭╌╌┄┄](fg:fg_dim)\
+[▚](fg:red)\
+[ $directory ](fg:cyan)\
+[┄┄╌╌](fg:fg_dim)\
+[ $git_branch ](fg:magenta)\
+[┄](fg:fg_dim)\
+[ $git_status ](fg:red)\
+([┄](fg:fg_dim)[⌁$cmd_duration](fg:orange))\
+[░▒](fg:fg_dim)\
+[╌╌╮](fg:fg_dim)
+[╰┄╌](fg:fg_dim)[▌](fg:cyan)$character
+"""
+
+[palettes.tokyo-night-storm]
+bg       = "#24283b"
+bg_dark  = "#1f2335"
+fg       = "#c0caf5"
+fg_dim   = "#565f89"
+blue     = "#7aa2f7"
+cyan     = "#7dcfff"
+purple   = "#9d7cd8"
+magenta  = "#bb9af7"
+green    = "#9ece6a"
+teal     = "#73daca"
+yellow   = "#e0af68"
+orange   = "#ff9e64"
+red      = "#f7768e"
+
+[directory]
+format = "[$path]($style)[$read_only]($read_only_style)"
+style = "bold cyan"
+read_only_style = "bold red"
+truncation_length = 3
+truncate_to_repo = true
+
+[git_branch]
+format = "[ $branch ]($style)"
+style = "bold magenta"
+
+[git_status]
+format = "([$all_status$ahead_behind ]($style))"
+style = "bold red"
+
+[character]
+success_symbol = "[❯](bold magenta)"
+error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[❮](bold cyan)"
+
+[cmd_duration]
+min_time = 500
+format = "[$duration]($style)"
+style = "bold orange"
+
+[time]
+disabled = true

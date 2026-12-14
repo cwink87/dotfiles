@@ -16,4 +16,6 @@ if status is-interactive
     fish_config theme choose tokyonight-storm --color-theme=dark
 
     $HOME/.local/bin/mise activate fish | source
+
+    starship init fish | source
 end
