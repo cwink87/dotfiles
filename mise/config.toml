@@ -2,6 +2,7 @@
 "aqua:cli/cli" = "2.107.0"
 "aqua:fish-shell/fish-shell" = "4.9.3"
 fd = "10.5.2"
+fzf = "0.75.0"
 helix = "25.07.1"
 jq = "1.8.2"
 node = "26"
