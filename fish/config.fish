@@ -3,6 +3,11 @@
 set -gx EDITOR hx
 set -gx VISUAL hx
 
+# Machine-local secrets (tokens, API keys) live outside the repo in
+# ~/.secrets.env. Load them for every shell, not just interactive ones, so git
+# hooks, cron jobs, and agent tools inherit the same environment. The file is
+# optional; skip it silently when absent.
+test -f $HOME/.secrets.env; and dotenv $HOME/.secrets.env
 if status is-interactive
     # vi key bindings: insert mode by default, Esc for normal mode.
     # Also sets the cursor shape per mode via fish_vi_cursor.
