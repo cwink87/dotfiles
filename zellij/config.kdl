@@ -6,26 +6,22 @@
 // ---------------------------------------------------------------------------
 // Keybindings
 // ---------------------------------------------------------------------------
-// The "default" preset already gives you:
-//   Ctrl p  pane      Ctrl t  tab       Ctrl n  resize
-//   Ctrl h  move      Ctrl s  scroll/search   Ctrl o  session
-//   Ctrl b  tmux-compat submode (prefix-style, if you want the old muscle memory)
-// and hjkl works inside every one of those modes.
+// Crush's TUI uses Ctrl p/n/s/o/t/g/b, which collide with the default preset.
+// "unlock-first" starts in locked mode: Ctrl keys go to the focused pane, and
+// Alt g unlocks the Zellij mode menu for one action.
 //
-// The binds below are applied *on top of* the preset, so nothing is replaced.
-// They exist to let you switch panes and toggle fullscreen without leaving
-// "normal" mode first.
+// The preset already provides Alt h/j/k/l (focus), Alt n (new pane),
+// Alt f (floating panes), and Alt i/o (move tab) in locked mode. The binds
+// below only add the pane-frame and fullscreen toggles.
 
-keybinds preset="default" primary="Ctrl" secondary="Alt" {
-    normal {
-        bind "Alt h" { MoveFocus "Left"; }
-        bind "Alt j" { MoveFocus "Down"; }
-        bind "Alt k" { MoveFocus "Up"; }
-        bind "Alt l" { MoveFocus "Right"; }
-        bind "Alt f" { ToggleFocusFullscreen; }
+keybinds preset="unlock-first" unlock="Alt g" {
+    shared_among "normal" "locked" {
         bind "Alt z" { TogglePaneFrames; }
+        bind "Alt Shift f" { ToggleFocusFullscreen; }
     }
 }
+
+simplified_ui true
 
 // ---------------------------------------------------------------------------
 // Shell
@@ -63,8 +59,8 @@ show_release_notes false
 // (Requires a restart of the session.)
 show_startup_tips false
 
-// Start sessions in normal mode rather than locked (default: "normal").
-default_mode "normal"
+// Start locked so Crush receives every Ctrl key. Alt g unlocks Zellij.
+default_mode "locked"
 
 // ---------------------------------------------------------------------------
 // Mouse & copy
@@ -92,3 +88,5 @@ on_force_close "detach"
 // Quit the whole session when the last pane closes (default) vs. keep the
 // session around with a fresh pane:
 // on_quit "quit"
+show_setup_screen false
+pane_frame_style "titles"
