@@ -1,0 +1,12 @@
+provider add openrouter --provider-options '{
+  "extra_body": {
+    "provider": {
+      "only": ["deepinfra", "digitalocean", "sail-research"],
+      "allow_fallbacks": true,
+      "data_collection": "deny",
+      "zdr": true,
+      "quantizations": ["fp6", "int8", "fp8", "mxfp8", "fp16", "bf16", "fp32"],
+      "sort": "price"
+    }
+  }
+}'

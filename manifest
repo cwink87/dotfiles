@@ -11,9 +11,9 @@
 # must not end up inside the repo.
 
 alacritty/*       ~/.config/alacritty
+crush/*           ~/.config/crush
 fish/*            ~/.config/fish
 git/*             ~
 helix/*           ~/.config/helix
 mise/*            ~/.config/mise
-pi/*              ~/.pi/agent
 zellij/*          ~/.config/zellij
