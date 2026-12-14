@@ -18,4 +18,5 @@ if status is-interactive
     $HOME/.local/bin/mise activate fish | source
 
     starship init fish | source
+    crush completion fish | source
 end
