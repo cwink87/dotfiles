@@ -1,0 +1,51 @@
+// ~/.config/zellij/layouts/ide.kdl
+// Editor-centric layout: helix in the middle, a shell below it, and a right
+// rail that stacks crush with a git shell.
+//
+//   zellij -l ide                     new tab in the current session
+//   zellij --layout ide               new session (from outside zellij)
+//   zellij action new-tab --layout ide
+//
+// Deliberately not set as default_layout.
+//
+// Keys (unlock-first preset, default_mode "locked"):
+//   Alt h/j/k/l    move focus
+//   Alt p          cycle panes inside the stacked right rail
+//   Alt ] / Alt [  next / previous swap layout
+//   Alt Shift f    fullscreen the focused pane
+//   Alt g          unlock zellij
+
+layout {
+    tab name="ide" focus=true {
+        pane size=1 borderless=true {
+            plugin location="zellij:bars" {
+                role "tab-bar"
+            }
+        }
+        pane split_direction="Vertical" {
+            // Editor column: helix on top, shell underneath.
+            pane split_direction="Horizontal" {
+                pane name="helix" focus=true {
+                    command "hx"
+                }
+                pane name="shell" size="30%" {
+                    command "fish"
+                }
+            }
+            // Right rail: crush and lazygit share one slot, Alt p to cycle.
+            pane stacked=true size="34%" {
+                pane name="crush" {
+                    command "crush"
+                }
+                pane name="lazygit" {
+                    command "lazygit"
+                }
+            }
+        }
+        pane size=1 borderless=true {
+            plugin location="zellij:bars" {
+                role "status-bar"
+            }
+        }
+    }
+}
