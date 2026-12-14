@@ -1,10 +1,12 @@
 [tools]
 "aqua:cli/cli" = "2.107.0"
 "aqua:fish-shell/fish-shell" = "4.9.3"
+delta = "0.23.0"
 fd = "10.5.2"
 fzf = "0.75.0"
 helix = "25.07.1"
 jq = "1.8.2"
+lazygit = "0.68.0"
 node = "26"
 ripgrep = "16.0.0"
 starship = "1.28.0"
