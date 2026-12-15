@@ -84,3 +84,7 @@ time_format = "%H:%M"
 success_symbol = "[λ](bold fg:green)"
 error_symbol = "[λ](bold fg:red)"
 vimcmd_symbol = "[λ](bold fg:magenta)"
+# Matches fish_mode_prompt's colours: select mode is [S], replace is [R].
+vimcmd_visual_symbol = "[λ](bold fg:cyan)"
+vimcmd_replace_symbol = "[λ](bold fg:yellow)"
+vimcmd_replace_one_symbol = "[λ](bold fg:yellow)"

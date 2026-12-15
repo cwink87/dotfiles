@@ -45,6 +45,31 @@ Drop it in the repo and add one line to `manifest`, or adopt an existing one:
 ./dotlink adopt ~/.config/newtool/config.toml
 ```
 
+## fish: helix key bindings
+
+`fish_helix_key_bindings` (in `fish/functions/`) installs a selection-first,
+helix-style keymap for the command line. `config.fish` calls it instead of
+`fish_vi_key_bindings`; `fish_vi_key_bindings` and `fish_default_key_bindings`
+still switch at runtime.
+
+| mode | fish mode name | enter with |
+|---|---|---|
+| normal | `default` | `Esc` |
+| insert | `insert` | `i` `a` `I` `A` `o` `O` |
+| select | `visual` | `v`, `x` (line), `%` (all) |
+| replace | `replace_one` / `replace` | `r` / `R` |
+
+`d`/`c`/`y` act on the selection; `u`/`U` undo/redo; `w`/`b`/`e` words;
+`gg`/`ge` buffer ends; `/` history search; `f`/`t` jumps. `y` and `p` use an
+internal register (`$__fish_helix_register`), not the system clipboard —
+`ctrl-x`/`ctrl-v` still do clipboard work. Helix features that need multiple
+cursors or tree-sitter textobjects are not available on a command line.
+
+`$fish_helix_mode_indicator` picks who shows the mode: `starship` (the
+`[character]` symbol reacts to `--keymap`; needs a starship that knows
+`fish_helix_key_bindings`, loaded by `fish_helix_starship_init`), `fish`
+(`fish_mode_prompt` prints `[N]`/`[I]`/`[S]`), or `none`.
+
 ## Flags worth knowing
 
 | command | what it does |

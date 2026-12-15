@@ -9,10 +9,18 @@ set -gx VISUAL hx
 # optional; skip it silently when absent.
 test -f $HOME/.secrets.env; and dotenv $HOME/.secrets.env
 if status is-interactive
-    # vi key bindings: insert mode by default, Esc for normal mode.
+    # helix-style modal bindings: selection-first (v/x to select, then d/c/y).
+    # Modes reuse fish's names (default/insert/visual/replace_one/replace) so
+    # fish_vi_cursor, $fish_bind_mode and starship's --keymap keep working.
     # Also sets the cursor shape per mode via fish_vi_cursor.
-    # Prefer starting in normal mode? Use: fish_vi_key_bindings default
-    fish_vi_key_bindings
+    # Prefer starting in normal mode? Use: fish_helix_key_bindings default
+    fish_helix_key_bindings
+
+    # Who draws the mode indicator: "starship" (its [character] symbol reacts
+    # to --keymap), "fish" (functions/fish_mode_prompt.fish), or "none" (also
+    # what unset does). Explicit on purpose: a starship config cannot tell us
+    # whether it still renders a mode-dependent character.
+    set -g fish_helix_mode_indicator starship
 
     # Theme: ~/.config/fish/themes/tokyonight-storm.theme
     # --color-theme=dark pins the [dark] section; Tokyo Night Storm has no
@@ -22,6 +30,7 @@ if status is-interactive
 
     $HOME/.local/bin/mise activate fish | source
 
-    starship init fish | source
+    # Replaces `starship init fish | source`; no-op without starship.
+    fish_helix_starship_init
     crush completion fish | source
 end
