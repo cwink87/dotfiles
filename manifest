@@ -16,5 +16,6 @@ fish/*                        ~/.config/fish
 git/.gitconfig                ~/.gitconfig
 helix/*                       ~/.config/helix
 mise/*                        ~/.config/mise
+skills/*                      ~/.agents/skills
 starship/starship.toml        ~/.config/starship.toml
 zellij/*                      ~/.config/zellij
