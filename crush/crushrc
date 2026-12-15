@@ -10,5 +10,3 @@ provider add openrouter --provider-options '{
     }
   }
 }'
-
-option ui keymap helix
